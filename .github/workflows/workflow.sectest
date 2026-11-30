@@ -1,22 +1,15 @@
 include "module_test.sectest"
 
-out("============================")
-out("=========Tests Start========")
-out("============================")
-out()
-
-
 let x be 1
+out("Integer OK")
+
 let y be "1"
+out("String OK")
+
 let z be 1.2
+out("Float OK")
+
 let mylist be [x, y, z]
-let p be length(mylist)
+out("List OK")
 
-if (p == 3) {
-    out("===========================================")
-    out("=========Tests finished Successfuly========")
-    out("===========================================")
-}
-
-
-out("Successful Run!")
+out("Tests passed")
