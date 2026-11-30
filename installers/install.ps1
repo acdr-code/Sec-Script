@@ -4,6 +4,7 @@ $ErrorActionPreference = "Stop"
 $VERSION = "1.0.0-pre"
 $REPO = "acdr-code/Sec-Script"
 $TAG = "v$VERSION"
+$PYTHON_VERSION = "3.12"
 
 $TEMP_DIR = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
 
@@ -34,11 +35,13 @@ try {
         throw "winget is required. Install Microsoft App Installer first."
     }
 
-    # Detect Python
-    $PythonCommand = Get-Command py -ErrorAction SilentlyContinue
+    # Check Python 3.12
+    Write-Host "[1/4] Checking Python..."
 
-    if (-not $PythonCommand) {
-        Write-Host "[1/4] Installing Python..."
+    $PythonLauncher = Get-Command py -ErrorAction SilentlyContinue
+
+    if (-not $PythonLauncher) {
+        Write-Host "Python Launcher not found. Installing Python..."
 
         winget install --id Python.Python.3.12 `
             --exact `
@@ -57,31 +60,31 @@ try {
 
         $env:Path = "$MachinePath;$UserPath"
 
-        $PythonCommand = Get-Command py -ErrorAction SilentlyContinue
+        $PythonLauncher = Get-Command py -ErrorAction SilentlyContinue
 
-        if (-not $PythonCommand) {
-            throw "Python was installed, but the Python launcher is unavailable. Restart PowerShell and run the installer again."
+        if (-not $PythonLauncher) {
+            throw "Python Launcher is unavailable. Restart PowerShell and run the installer again."
         }
     }
 
-    # Verify Python version
-    py -3 -c "import sys; assert sys.version_info >= (3, 10), 'Python 3.10 or newer is required.'"
+    # Verify Python 3.12
+    py -3.12 -c "import sys; assert sys.version_info >= (3, 10) and sys.version_info < (3, 13), 'Python 3.12 is required.'"
 
     if ($LASTEXITCODE -ne 0) {
-        throw "Python 3.10 or newer is required."
+        throw "Python 3.12 is required. Install Python 3.12 and try again."
     }
 
-    # Install pipx using the same Python launcher
+    # Install pipx using Python 3.12
     Write-Host "[2/4] Preparing pipx..."
 
-    py -3 -m pip install --user --upgrade pipx
+    py -3.12 -m pip install --user --upgrade pipx
 
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to install pipx."
     }
 
     # Verify pipx
-    py -3 -m pipx --version
+    py -3.12 -m pipx --version
 
     if ($LASTEXITCODE -ne 0) {
         throw "pipx installation could not be verified."
@@ -111,21 +114,21 @@ try {
     # Install SecScript
     Write-Host "[4/4] Installing SecScript..."
 
-    py -3 -m pipx install $PROJECT_DIR --force
+    py -3.12 -m pipx install $PROJECT_DIR --force
 
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to install SecScript through pipx."
     }
 
     # Configure PATH
-    py -3 -m pipx ensurepath
+    py -3.12 -m pipx ensurepath
 
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to configure pipx PATH."
     }
 
-    # Get pipx executable directory from the same Python
-    $PIPX_BIN = (py -3 -m pipx environment --value PIPX_BIN_DIR | Out-String).Trim()
+    # Get pipx executable directory
+    $PIPX_BIN = (py -3.12 -m pipx environment --value PIPX_BIN_DIR | Out-String).Trim()
 
     if ($LASTEXITCODE -ne 0 -or -not $PIPX_BIN) {
         throw "Could not determine pipx executable directory."
@@ -155,6 +158,7 @@ try {
     if ($LASTEXITCODE -ne 0) {
         throw "SecScript was installed, but its CLI test failed."
     }
+
 }
 catch {
     Stop-Installer $_.Exception.Message
