@@ -11,7 +11,9 @@ function Stop-Installer {
 
     Write-Host ""
     Write-Host "Installation failed: $Message" -ForegroundColor Red
-    Read-Host "Press Enter to exit"
+    if (-not $env:CI) {
+        Read-Host "Press Enter to exit"
+    }
     exit 1
 }
 
@@ -146,4 +148,8 @@ finally {
     }
 }
 
-Read-Host "Press Enter to exit"
+if (-not $env:CI) {
+    Read-Host "Press Enter to exit"
+}
+
+exit 1

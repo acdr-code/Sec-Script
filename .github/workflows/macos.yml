@@ -38,9 +38,12 @@ jobs:
 
       - name: Download release installer
         run: |
-          curl -fL \
-            "https://raw.githubusercontent.com/acdr-code/Sec-Script/${RELEASE_VERSION}/installers/install-macos.sh" \
+          curl -fL --retry 3 \
+            "https://github.com/acdr-code/Sec-Script/releases/download/${RELEASE_VERSION}/install-macos.sh" \
             -o install-macos.sh
+
+          echo "Downloaded installer:"
+          shasum -a 256 install-macos.sh
 
       - name: Run installer
         run: |

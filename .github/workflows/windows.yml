@@ -29,9 +29,12 @@ jobs:
       - name: Download release installer
         shell: pwsh
         run: |
-          $url = "https://raw.githubusercontent.com/acdr-code/Sec-Script/$env:RELEASE_VERSION/installers/install.ps1"
+          $url = "https://github.com/acdr-code/Sec-Script/releases/download/$env:RELEASE_VERSION/install.ps1"
 
           Invoke-WebRequest -Uri $url -OutFile "install.ps1"
+
+          Write-Host "Downloaded installer:"
+          Get-FileHash .\install.ps1 -Algorithm SHA256
 
       - name: Run installer
         shell: pwsh
@@ -44,7 +47,12 @@ jobs:
               exit $LASTEXITCODE
           }
 
-          $bin = Join-Path $env:USERPROFILE ".local\bin"
+          $bin = (py -3 -m pipx environment --value PIPX_BIN_DIR).Trim()
+
+          if (-not $bin) {
+              throw "Could not determine pipx executable directory."
+          }
+
           $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Run SecScript tests
@@ -83,7 +91,12 @@ jobs:
         run: |
           python -m pipx install --editable .
 
-          $bin = Join-Path $env:USERPROFILE ".local\bin"
+          $bin = (py -3 -m pipx environment --value PIPX_BIN_DIR).Trim()
+
+          if (-not $bin) {
+              throw "Could not determine pipx executable directory."
+          }
+
           $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Run SecScript tests

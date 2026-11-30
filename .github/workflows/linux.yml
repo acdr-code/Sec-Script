@@ -47,9 +47,12 @@ jobs:
 
       - name: Download release installer
         run: |
-          curl -fL \
-            "https://raw.githubusercontent.com/acdr-code/Sec-Script/${RELEASE_VERSION}/installers/install.sh" \
+          curl -fL --retry 3 \
+            "https://github.com/acdr-code/Sec-Script/releases/download/${RELEASE_VERSION}/install.sh" \
             -o "$RUNNER_TEMP/install.sh"
+
+          echo "Downloaded installer:"
+          sha256sum "$RUNNER_TEMP/install.sh"
 
       - name: Run installer and tests
         run: |
