@@ -1,0 +1,22 @@
+include "module_test.sectest"
+
+out("============================")
+out("=========Tests Start========")
+out("============================")
+out()
+
+
+let x be 1
+let y be "1"
+let z be 1.2
+let mylist be [x, y, z]
+let p be length(mylist)
+
+if (p == 3) {
+    out("===========================================")
+    out("=========Tests finished Successfuly========")
+    out("===========================================")
+}
+
+
+out("Successful Run!")

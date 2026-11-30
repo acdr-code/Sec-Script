@@ -1,0 +1,154 @@
+
+name: Linux Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_VERSION: "v1.0.0-pre"
+  TEST_FILE: ".github/workflows/workflow.sectest"
+
+jobs:
+
+  # ==========================================
+  # Test 1: Released Version Installer
+  # ==========================================
+  release-installer:
+    name: Release Installer (${{ matrix.distro }})
+    runs-on: ubuntu-24.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: Ubuntu
+            image: ubuntu:24.04
+
+          - distro: Debian
+            image: debian:stable-slim
+
+          - distro: Fedora
+            image: fedora:latest
+
+          - distro: Arch
+            image: archlinux:latest
+
+          - distro: Manjaro
+            image: manjarolinux/base:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download release installer
+        run: |
+          curl -fL \
+            "https://raw.githubusercontent.com/acdr-code/Sec-Script/${RELEASE_VERSION}/installers/install.sh" \
+            -o "$RUNNER_TEMP/install.sh"
+
+      - name: Run installer and tests
+        run: |
+          docker run --rm \
+            --env DISTRO="${{ matrix.distro }}" \
+            --env TEST_FILE="$TEST_FILE" \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --volume "$RUNNER_TEMP/install.sh:/tmp/install.sh:ro" \
+            --workdir /workspace \
+            "${{ matrix.image }}" \
+            bash -lc '
+              set -Eeuo pipefail
+
+              case "$DISTRO" in
+                Ubuntu|Debian)
+                  apt-get update
+                  DEBIAN_FRONTEND=noninteractive apt-get install -y sudo
+                  ;;
+
+                Fedora)
+                  dnf install -y sudo
+                  ;;
+
+                Arch|Manjaro)
+                  pacman -Syu --noconfirm sudo
+                  ;;
+              esac
+
+              bash /tmp/install.sh
+
+              export PATH="$HOME/.local/bin:$PATH"
+
+              command -v seclang
+              seclang "$TEST_FILE"
+            '
+
+
+  # ==========================================
+  # Test 2: Current Repository Commit
+  # ==========================================
+  current-commit:
+    name: Current Commit (${{ matrix.distro }})
+    runs-on: ubuntu-24.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: Ubuntu
+            image: ubuntu:24.04
+
+          - distro: Debian
+            image: debian:stable-slim
+
+          - distro: Fedora
+            image: fedora:latest
+
+          - distro: Arch
+            image: archlinux:latest
+
+          - distro: Manjaro
+            image: manjarolinux/base:latest
+
+    steps:
+      - name: Checkout current commit
+        uses: actions/checkout@v7
+
+      - name: Install SecScript from source
+        run: |
+          docker run --rm \
+            --env DISTRO="${{ matrix.distro }}" \
+            --env TEST_FILE="$TEST_FILE" \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            "${{ matrix.image }}" \
+            bash -lc '
+              set -Eeuo pipefail
+
+              case "$DISTRO" in
+                Ubuntu|Debian)
+                  apt-get update
+                  DEBIAN_FRONTEND=noninteractive apt-get install -y \
+                    sudo python3 python3-venv pipx
+                  ;;
+
+                Fedora)
+                  dnf install -y sudo python3 pipx
+                  ;;
+
+                Arch|Manjaro)
+                  pacman -Syu --noconfirm \
+                    sudo python python-pipx
+                  ;;
+              esac
+
+              pipx install --force --editable .
+
+              export PATH="$HOME/.local/bin:$PATH"
+
+              command -v seclang
+              seclang "$TEST_FILE"
+            '

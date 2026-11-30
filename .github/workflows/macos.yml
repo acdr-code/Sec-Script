@@ -1,0 +1,96 @@
+
+name: macOS Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_VERSION: "v1.0.0-pre"
+  TEST_FILE: ".github/workflows/workflow.sectest"
+
+jobs:
+
+  # ==========================================
+  # Test 1: Released Version Installer
+  # ==========================================
+  release-installer:
+    name: Release Installer (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26-intel
+            arch: Intel
+
+          - runner: macos-26
+            arch: Apple-Silicon
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download release installer
+        run: |
+          curl -fL \
+            "https://raw.githubusercontent.com/acdr-code/Sec-Script/${RELEASE_VERSION}/installers/install-macos.sh" \
+            -o install-macos.sh
+
+      - name: Run installer
+        run: |
+          chmod +x install-macos.sh
+          ./install-macos.sh
+
+          echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
+          pipx environment --value PIPX_BIN_DIR >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Run SecScript tests
+        run: |
+          seclang "$TEST_FILE"
+
+
+  # ==========================================
+  # Test 2: Current Repository Commit
+  # ==========================================
+  current-commit:
+    name: Current Commit (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26-intel
+            arch: Intel
+
+          - runner: macos-26
+            arch: Apple-Silicon
+
+    steps:
+      - name: Checkout current commit
+        uses: actions/checkout@v7
+
+      - name: Install pipx
+        run: |
+          if ! command -v pipx >/dev/null 2>&1; then
+            brew install pipx
+          fi
+
+      - name: Install SecScript from source
+        run: |
+          pipx install --force --editable .
+
+          echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
+          pipx environment --value PIPX_BIN_DIR >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Run SecScript tests
+        run: |
+          seclang "$TEST_FILE"
