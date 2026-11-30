@@ -67,11 +67,17 @@ case "$ID" in
     arch|manjaro)
         echo "Using Pacman..."
 
-        sudo pacman -S --needed --noconfirm \
+        if sudo pacman -S --needed --noconfirm \
             curl \
             unzip \
             python \
-            python-pipx
+            python-pipx \
+            2>&1 | tee "$TEMP_DIR/pacman.log"; then
+            echo "Dependencies installed successfully."
+        else
+            PACMAN_STATUS=${PIPESTATUS[0]}
+            fail "Pacman dependency installation failed (exit code: $PACMAN_STATUS)."
+        fi
         ;;
 
     fedora)

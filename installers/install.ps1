@@ -42,6 +42,10 @@ try {
             --accept-package-agreements `
             --accept-source-agreements
 
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to install Python."
+        }
+
         # Refresh PATH
         $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") +
                     ";" +
@@ -57,10 +61,25 @@ try {
     # Check Python version
     py -3 -c "import sys; assert sys.version_info >= (3, 10), 'Python 3.10 or newer is required.'"
 
-    # Install pipx if missing
+    if ($LASTEXITCODE -ne 0) {
+        throw "Python 3.10 or newer is required."
+    }
+
+    # Install pipx
     Write-Host "[2/4] Preparing pipx..."
 
     py -3 -m pip install --user pipx
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to install pipx."
+    }
+
+    # Verify pipx
+    py -3 -m pipx --version
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "pipx installation could not be verified."
+    }
 
     # Download SecScript
     Write-Host "[3/4] Downloading SecScript..."
@@ -84,14 +103,27 @@ try {
 
     py -3 -m pipx install $PROJECT_DIR --force
 
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to install SecScript through pipx."
+    }
+
     # Configure PATH
     py -3 -m pipx ensurepath
 
-    $PIPX_BIN = Join-Path $env:USERPROFILE ".local\bin"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to configure pipx PATH."
+    }
+
+    $PIPX_BIN = (py -3 -m pipx environment --value PIPX_BIN_DIR).Trim()
+
+    if ($LASTEXITCODE -ne 0 -or -not $PIPX_BIN) {
+        throw "Could not determine pipx executable directory."
+    }
+
     $env:Path += ";$PIPX_BIN"
 
     if (-not (Get-Command seclang -ErrorAction SilentlyContinue)) {
-        throw "SecScript was installed, but seclang is not available in PATH. Restart PowerShell and try again."
+        throw "SecScript was installed, but seclang is not available in PATH."
     }
 
     Write-Host ""
@@ -100,6 +132,10 @@ try {
     Write-Host "================================" -ForegroundColor Green
 
     seclang --help
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "SecScript was installed, but its CLI test failed."
+    }
 }
 catch {
     Stop-Installer $_.Exception.Message
@@ -111,4 +147,3 @@ finally {
 }
 
 Read-Host "Press Enter to exit"
-```
