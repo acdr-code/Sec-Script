@@ -1,3 +1,4 @@
+
 $ErrorActionPreference = "Stop"
 
 $VERSION = "1.0.0-pre"
@@ -11,9 +12,11 @@ function Stop-Installer {
 
     Write-Host ""
     Write-Host "Installation failed: $Message" -ForegroundColor Red
+
     if (-not $env:CI) {
         Read-Host "Press Enter to exit"
     }
+
     exit 1
 }
 
@@ -24,17 +27,17 @@ try {
     Write-Host "Version: $VERSION"
     Write-Host ""
 
-    New-Item -ItemType Directory -Path $TEMP_DIR | Out-Null
+    New-Item -ItemType Directory -Path $TEMP_DIR -Force | Out-Null
 
     # Check winget
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
         throw "winget is required. Install Microsoft App Installer first."
     }
 
-    # Install Python if missing
-    $Python = Get-Command py -ErrorAction SilentlyContinue
+    # Detect Python
+    $PythonCommand = Get-Command py -ErrorAction SilentlyContinue
 
-    if (-not $Python) {
+    if (-not $PythonCommand) {
         Write-Host "[1/4] Installing Python..."
 
         winget install --id Python.Python.3.12 `
@@ -49,28 +52,29 @@ try {
         }
 
         # Refresh PATH
-        $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") +
-                    ";" +
-                    [Environment]::GetEnvironmentVariable("Path", "User")
+        $MachinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
+        $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
 
-        $Python = Get-Command py -ErrorAction SilentlyContinue
+        $env:Path = "$MachinePath;$UserPath"
 
-        if (-not $Python) {
+        $PythonCommand = Get-Command py -ErrorAction SilentlyContinue
+
+        if (-not $PythonCommand) {
             throw "Python was installed, but the Python launcher is unavailable. Restart PowerShell and run the installer again."
         }
     }
 
-    # Check Python version
+    # Verify Python version
     py -3 -c "import sys; assert sys.version_info >= (3, 10), 'Python 3.10 or newer is required.'"
 
     if ($LASTEXITCODE -ne 0) {
         throw "Python 3.10 or newer is required."
     }
 
-    # Install pipx
+    # Install pipx using the same Python launcher
     Write-Host "[2/4] Preparing pipx..."
 
-    py -3 -m pip install --user pipx
+    py -3 -m pip install --user --upgrade pipx
 
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to install pipx."
@@ -91,8 +95,12 @@ try {
 
     Invoke-WebRequest -Uri $DOWNLOAD_URL -OutFile $ZIP_PATH
 
+    if (-not (Test-Path $ZIP_PATH)) {
+        throw "SecScript archive download failed."
+    }
+
     # Extract source
-    Expand-Archive -Path $ZIP_PATH -DestinationPath $TEMP_DIR
+    Expand-Archive -Path $ZIP_PATH -DestinationPath $TEMP_DIR -Force
 
     $PROJECT_DIR = Join-Path $TEMP_DIR "Sec-Script-$VERSION"
 
@@ -116,14 +124,23 @@ try {
         throw "Failed to configure pipx PATH."
     }
 
-    $PIPX_BIN = (py -3 -m pipx environment --value PIPX_BIN_DIR).Trim()
+    # Get pipx executable directory from the same Python
+    $PIPX_BIN = (py -3 -m pipx environment --value PIPX_BIN_DIR | Out-String).Trim()
 
     if ($LASTEXITCODE -ne 0 -or -not $PIPX_BIN) {
         throw "Could not determine pipx executable directory."
     }
 
-    $env:Path += ";$PIPX_BIN"
+    if (-not (Test-Path $PIPX_BIN)) {
+        throw "pipx executable directory does not exist: $PIPX_BIN"
+    }
 
+    # Update current process PATH
+    if ($env:Path -notlike "*$PIPX_BIN*") {
+        $env:Path += ";$PIPX_BIN"
+    }
+
+    # Verify SecScript CLI
     if (-not (Get-Command seclang -ErrorAction SilentlyContinue)) {
         throw "SecScript was installed, but seclang is not available in PATH."
     }
@@ -144,12 +161,10 @@ catch {
 }
 finally {
     if (Test-Path $TEMP_DIR) {
-        Remove-Item $TEMP_DIR -Recurse -Force
+        Remove-Item $TEMP_DIR -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 
 if (-not $env:CI) {
     Read-Host "Press Enter to exit"
 }
-
-exit 1
