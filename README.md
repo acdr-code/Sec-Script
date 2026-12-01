@@ -168,7 +168,6 @@ Changes to the source code will then be reflected without reinstalling the packa
 - [ ] Add malware analysis features
 - [ ] Add digital forensics helpers
 - [ ] Build a proper documentation website
-- [ ] Provide a standalone installer
 
 ## License
 
