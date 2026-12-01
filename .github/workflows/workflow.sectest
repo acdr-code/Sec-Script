@@ -61,7 +61,7 @@ while whileTest < 3 {
 out("While loop OK")
 
 let ifTest be 1
-if (iftest == 1) {
+if (ifTest == 1) {
     out("if condition OK")
 }
 
