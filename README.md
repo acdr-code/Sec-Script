@@ -25,67 +25,95 @@ SecScript also includes its own grammar, AST builder, interpreter, and error-han
 
 ## Installation
 
-SecScript provides installation scripts for Linux, Windows, and macOS. The installers handle the required dependencies and install the `seclang` command.
+SecScript provides installation scripts for Windows, Linux, and macOS.
 
-### Linux
+### 1. Download the installer
 
-Supported distributions:
-- Debian / Ubuntu / Pop!_OS
-- Arch Linux / Manjaro
-- Fedora
+Open the [SecScript Releases](https://github.com/acdr-code/Sec-Script/releases) page.
 
-Run:
+1. Select the release you want to install.
+2. Expand the **Assets** section.
+3. Download the installer matching your operating system:
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/acdr-code/Sec-Script/master/installers/install.sh -o install.sh
-chmod +x install.sh
-./install.sh
-```
+| Operating System | Installer |
+|---|---|
+| Windows | `install.ps1` |
+| Linux | `install.sh` |
+| macOS | `install-macos.sh` |
 
-### Windows
+### 2. Run the installer
 
-Requires [winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/).
+Open a terminal in the directory where you downloaded the installer.
 
-Open PowerShell and run:
+**Windows (PowerShell):**
 
 ```powershell
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/acdr-code/Sec-Script/master/installers/install.ps1" -OutFile "install.ps1"
-Set-ExecutionPolicy -Scope Process Bypass
+Set-ExecutionPolicy -Scope Process Bypass -Force
 .\install.ps1
 ```
 
-### macOS
-
-Requires [Homebrew](https://brew.sh/) to be installed.
-
-Run:
+**Linux:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/acdr-code/Sec-Script/master/installers/install-macos.sh -o install-macos.sh
-chmod +x install-macos.sh
-./install-macos.sh
+bash ./install.sh
 ```
 
-Supports both Apple Silicon and Intel Macs.
+**macOS:**
 
-After installation, verify that SecScript is available:
+```bash
+bash ./install-macos.sh
+```
+
+The installer handles the required dependencies and installs SecScript.
+
+### 3. Verify the installation
+
+After installation, run:
 
 ```bash
 seclang --help
 ```
 
----
+If the command is not recognized, open a new terminal session and try again.
+
+## Usage
+
+After installation, run a SecScript file using:
+
+```bash
+seclang path/to/file.secs
+```
+
+For example:
+
+```bash
+seclang tests/ex.secs
+```
+
+You can also use an absolute path:
+
+```bash
+seclang /path/to/project.secs
+```
 
 ## Project Structure
 
 ```text
-Sec-Script/
+SecScript/
+├── .github/
+│   └── workflows/
+│       ├── linux.yml
+│       ├── macos.yml
+│       ├── windows.yml
+│       ├── workflow.sectest
+│       └── module_test.sectest
+│
 ├── core/
 │   ├── ASTBuild.py
 │   ├── ASTNode.py
+│   ├── errorHandler.py
 │   ├── Grammar.py
-│   ├── interpreter.py
-│   └── errorHandler.py
+│   └── interpreter.py
 │
 ├── fileio/
 │
@@ -100,8 +128,7 @@ Sec-Script/
 │   ├── network/
 │   ├── remote/
 │   ├── traffic/
-│   ├── web/
-│   └── SecurityStuff.py
+│   └── web/
 │
 ├── tests/
 │
@@ -114,6 +141,8 @@ Sec-Script/
 ├── README.md
 └── LICENSE
 ```
+
+SecScript also uses GitHub Actions to test both released installers and the current repository source across supported operating systems.
 
 ## Development
 
@@ -139,6 +168,7 @@ Changes to the source code will then be reflected without reinstalling the packa
 - [ ] Add malware analysis features
 - [ ] Add digital forensics helpers
 - [ ] Build a proper documentation website
+- [ ] Provide a standalone installer
 
 ## License
 
