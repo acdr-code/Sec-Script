@@ -1,15 +1,79 @@
+out("================================")
+out("------SecScript Test start------")
+out("================================")
+
+out()
+
 include "module_test.sectest"
 
-let x be 1
-out("Integer OK")
+let integerTest be 1
+out("Integer OK: " & integerTest)
 
-let y be "1"
-out("String OK")
+let stringTest be "1"
+out("String OK: " & stringTest)
 
-let z be 1.2
-out("Float OK")
+let floatTest be "1.1"
+out("Float OK: " & floatTest)
 
-let mylist be [x, y, z]
-out("List OK")
+let boolTest be true
+out("Bool OK: " & boolTest)
 
-out("Tests passed")
+let mylist be [1, "1", true, 1.2]
+out("List OK: " & mylist)
+
+let mydict be {One: "one"; Two: true; Three: 1.2; Four: 1}
+out("Dict OK: " & mydict)
+
+out("list indexing OK: " & mylist[1])
+out("Dict indexing OK: " & mydict["One"])
+
+function sayHello (name) {
+    out("hello " & name)
+}
+
+out("simple function OK: ")
+sayHello("Mandy")
+
+function sum (x, y) {
+    give x + y
+}
+
+out("Return function OK: " & sum(1, 1))
+
+try {
+    unknwonFunc()
+} except Error {
+    out("Error Handling OK")
+}
+
+for item from 1 to 3 {
+    out("For loop OK: " & item)
+}
+
+for item in mylist {
+    out("For each loop OK: " & item)
+}
+
+let whileTest be 0
+while whileTest < 3 {
+    let whileTest be whileTest + 1
+}
+out("While loop OK")
+
+let ifTest be 1
+if (iftest == 1) {
+    out("if condition OK")
+}
+
+let elseTest be 1
+if (elseTest == 0) {
+    out()
+} else {
+    out("else condition OK")
+}
+
+out()
+
+out("===================================")
+out("------SecScript Test finished------")
+out("===================================")
