@@ -41,6 +41,7 @@ function sum (x, y) {
 out("Return function OK: " & sum(1, 1))
 
 try {
+    out()
     unknwonFunc()
 } except Error {
     out("Error Handling OK")
