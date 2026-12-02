@@ -59,9 +59,18 @@ class ASTBuilder(Transformer):
 
     def if_stmt(self, meta, items):
         condition = items[0]
-        then_body = items[1]
-        else_body = items[2] if len(items) > 2 else None
-        return ASTNode.IfNode(condition, then_body, else_body, line=meta.line)
+
+        if isinstance(items[-1], list):
+            then_body = items[1:-1]
+            else_body = items[-1]
+        else:
+            then_body = items[1:]
+            else_body = None
+
+        return ASTNode.IfNode(condition,then_body,else_body,line=meta.line)
+
+    def else_clause(self, meta, items):
+        return items
 
     def for_stmt(self, meta, items):
         var_name = items[0].name
