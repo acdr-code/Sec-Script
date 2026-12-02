@@ -2,7 +2,7 @@
 
 set -Eeuo pipefail
 
-VERSION="1.0.0-pre"
+VERSION="1.1.0-pre"
 REPO="acdr-code/Sec-Script"
 TAG="v${VERSION}"
 
