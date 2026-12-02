@@ -36,16 +36,16 @@ def tryHandel(node):
     from .interpreter import interpret, errorTypesDict
 
     try:
-        interpret(node.body)
+        for stmt in node.body:
+            interpret(stmt)
 
     except SecScriptError as e:
         for handler in node.handlers:
             expectedType = errorTypesDict[handler.errorType]
-            
+
             if isinstance(e, expectedType):
-                interpret(handler.body)
-
+                for stmt in handler.body:
+                    interpret(stmt)
                 break
-
         else:
             raise

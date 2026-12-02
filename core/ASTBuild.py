@@ -153,14 +153,22 @@ class ASTBuilder(Transformer):
         return ASTNode.BannerGrabbingNode(ip=ip, timeout=timeout, port=port, line=meta.line)
 
     def try_stmt(self, meta, items):
-        body = items[0]
-        exceptClause = items[1:]
-        return ASTNode.TryNode(body=body, handlers=exceptClause, line=meta.line)
+        body = []
+        handlers = []
+
+        for item in items:
+            if isinstance(item, ASTNode.ExceptNode):
+                handlers.append(item)
+            else:
+                body.append(item)
+
+        return ASTNode.TryNode(body=body,handlers=handlers,line=meta.line)
 
     def except_clause(self, meta, items):
         errorType = items[0].name
-        body = items[1]
-        return ASTNode.ExceptNode(body=body, errorType=errorType, line=meta.line)
+        body = items[1:]
+
+        return ASTNode.ExceptNode(body=body,errorType=errorType,line=meta.line)
 
     #file-stuff
     def write(self, meta, items):

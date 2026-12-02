@@ -17,7 +17,8 @@ grammar = r"""
              | writeend
              | try_stmt
 
-    if_stmt: "if" "(" expr ")" "{" statement+ "}" ["else" "{" statement+ "}"]
+    if_stmt: "if" "(" expr ")" "{" statement+ "}" else_clause?
+    else_clause: "else" "{" statement+ "}"
 
     func_call: NAME "(" args ")"
     args: (expr ("," expr)*)?
