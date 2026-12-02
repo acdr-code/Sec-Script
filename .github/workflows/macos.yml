@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  RELEASE_VERSION: "v1.0.0-pre"
+  RELEASE_VERSION: "v1.1.0-pre"
   TEST_FILE: ".github/workflows/workflow.sectest"
 
 jobs:
