@@ -24,19 +24,35 @@ def ConnectSsh(target, port, password):
         raise SecsArgumentError("Username and host cannot be empty")
 
     client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    connected = False
 
     try:
-        client.connect(hostname=host, username=usrname, port=port, password=password, timeout=10)
+        client.load_system_host_keys()
+        client.set_missing_host_key_policy(paramiko.RejectPolicy())
+
+        client.connect(
+            hostname=host,
+            username=usrname,
+            port=port,
+            password=password,
+            timeout=10
+        )
+
+        connected = True
         return client
 
     except paramiko.AuthenticationException as e:
-        client.close()
         raise SecsRuntimeError(f"SSH authentication failed: {e}") from e
 
     except (paramiko.SSHException, OSError, TimeoutError) as e:
-        client.close()
         raise SecsRuntimeError(f"SSH connection failed: {e}") from e
+
+    except Exception as e:
+        raise SecsRuntimeError("Unexpected error during SSH connection") from e
+
+    finally:
+        if not connected:
+            client.close()
 
 
 def RunSsh(command, client):

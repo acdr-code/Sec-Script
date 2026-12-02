@@ -1,5 +1,6 @@
-
+import math
 from scapy.all import sniff, IP, UDP, TCP
+from scapy.packet import Packet
 from scapy.error import Scapy_Exception
 import time
 import datetime
@@ -12,8 +13,11 @@ def SniffData(packet, delay, result):
     if not isinstance(delay, (int, float)) or isinstance(delay, bool):
         raise SecsTypeError("Delay must be a number")
 
-    if delay < 0:
+    if not math.isfinite(delay) or delay < 0:
         raise SecsArgumentError("Delay cannot be negative")
+
+    if not isinstance(packet, Packet):
+        raise SecsRuntimeError("Invalid Packet")
 
     if not isinstance(result, list):
         raise SecsTypeError("Packet storage must be a list")
@@ -69,7 +73,7 @@ def SniffRun(iface, count, filter, delay, result):
     if not isinstance(delay, (int, float)) or isinstance(delay, bool):
         raise SecsTypeError("Delay must be a number")
 
-    if delay < 0:
+    if not math.isfinite(delay) or delay < 0:
         raise SecsArgumentError("Delay cannot be negative")
 
     if not isinstance(result, list):
@@ -81,5 +85,5 @@ def SniffRun(iface, count, filter, delay, result):
         else:
             sniff(prn=lambda pkt: SniffData(packet=pkt, delay=delay, result=result), count=count, timeout=None, iface=iface, filter=filter)
 
-    except (Scapy_Exception, OSError, ValueError) as e:
+    except (Scapy_Exception, OSError, ValueError, AttributeError) as e:
         raise SecsRuntimeError(f"Packet sniffing failed: {e}") from e

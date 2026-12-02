@@ -1,78 +1,205 @@
 import requests
 from core.errorHandler import SecsRuntimeError, SecsTypeError, SecsNameError, SecsArgumentError, SecScriptError
+import math
 
 #http request handeling
 def httpRequest(node):
+
     from core.interpreter import evaluate
-    if node.name == "httpRequest":
 
-        if len(node.argument) != 3:
-            raise SecsArgumentError("httpRequest function only gets 3 arguments (method, url, response form)")
-    
-        method = evaluate(node.argument[0])
-        lowerMethod = method.lower()
-        url = evaluate(node.argument[1])
-        responseForm = evaluate(node.argument[2]).lower()
+    if node.name != "httpRequest":
+        return None
 
-        if not isinstance(method, str):
-            raise SecsTypeError("Method should be only in string format", line=node.line)
+    if len(node.argument) != 3:
+        raise SecsArgumentError(
+            "httpRequest function only gets 3 arguments "
+            "(method, url, response form)",
+            line=node.line
+        )
 
-        if not isinstance(url, str):
-            raise SecsTypeError("URL should be in string format", line=node.line)
+    method = evaluate(node.argument[0])
+    url = evaluate(node.argument[1])
+    responseForm = evaluate(node.argument[2])
 
-        if not isinstance(responseForm, str):
-            raise SecsTypeError("Response form should be in string and one of (text, statusCode, headers)", line=node.line)
+    # Type validation
+    if not isinstance(method, str):
+        raise SecsTypeError(
+            "Method should be a string",
+            line=node.line
+        )
 
-        try:
-            if lowerMethod == "get":
-                if responseForm == "text":
-                    return requests.get(url).text
+    if not isinstance(url, str):
+        raise SecsTypeError(
+            "URL should be a string",
+            line=node.line
+        )
 
-                elif responseForm == "statusCode":
-                    return requests.get(url).status_code
+    if not isinstance(responseForm, str):
+        raise SecsTypeError(
+            "Response form should be a string",
+            line=node.line
+        )
 
-                elif responseForm == "headers":
-                    return requests.get(url).headers
+    # Normalize inputs
+    method = method.upper()
+    responseForm = responseForm.lower()
 
-                else:
-                    raise SecsNameError("Unknown responseForm, it should be one of: (text, statusCode, headers)", line=node.line)
+    if not url.strip():
+        raise SecsArgumentError(
+            "URL cannot be empty",
+            line=node.line
+        )
 
-            elif lowerMethod == "post":
-                if responseForm == "text":
-                    return requests.post(url).text
+    if method not in ["GET", "POST"]:
+        raise SecsNameError(
+            "Method must be GET or POST",
+            line=node.line
+        )
 
-                elif responseForm == "statusCode":
-                    return requests.post(url).status_code
+    if responseForm not in ["text", "statuscode", "headers"]:
+        raise SecsNameError(
+            "Unknown responseForm. Available options: "
+            "(text, statusCode, headers)",
+            line=node.line
+        )
 
-                elif responseForm == "headers":
-                    return requests.post(url).headers
+    try:
+        response = requests.request(
+            method=method,
+            url=url,
+            timeout=5
+        )
 
-                else:
-                    raise SecsNameError("Unknown responseForm, it should be one of: (text, statusCode, headers)", line=node.line)
+        if responseForm == "text":
+            return response.text
 
-            else:
-                raise SecsNameError("Method not in range of available methods (post and get)", line=node.line)
+        elif responseForm == "statuscode":
+            return response.status_code
 
-        except SecScriptError:
-            raise
+        elif responseForm == "headers":
+            return response.headers
 
-    return None
+    except SecScriptError:
+        raise
+
+    except requests.exceptions.MissingSchema as e:
+        raise SecsTypeError(
+            "URL is missing http:// or https://",
+            line=node.line
+        ) from e
+
+    except requests.exceptions.InvalidSchema as e:
+        raise SecsTypeError(
+            "URL schema is invalid",
+            line=node.line
+        ) from e
+
+    except requests.exceptions.InvalidURL as e:
+        raise SecsTypeError(
+            f"URL is invalid: {url}",
+            line=node.line
+        ) from e
+
+    except requests.exceptions.SSLError as e:
+        raise SecsRuntimeError(
+            "SSL/TLS connection error",
+            line=node.line
+        ) from e
+
+    except requests.exceptions.Timeout as e:
+        raise SecsRuntimeError(
+            "HTTP request timeout",
+            line=node.line
+        ) from e
+
+    except requests.exceptions.TooManyRedirects as e:
+        raise SecsRuntimeError(
+            "Maximum redirect limit exceeded",
+            line=node.line
+        ) from e
+
+    except requests.exceptions.RequestException as e:
+        raise SecsRuntimeError(
+            f"HTTP request failed: {e}",
+            line=node.line
+        ) from e
+
+    except Exception as e:
+        raise SecsRuntimeError(
+            "Unexpected error while executing HTTP request",
+            line=node.line
+        ) from e
 
 def redirectInspect(firstAddr, httpMode, timeout, output, line):
-    HTTP_METHODS = ["GET","POST","PUT","PATCH","DELETE","HEAD","OPTIONS", "TRACE"]
-    OUTPUT_MODES = ["all", "url", "status", "method", "location"]
+
+    HTTP_METHODS = [
+        "GET", "POST", "PUT", "PATCH",
+        "DELETE", "HEAD", "OPTIONS", "TRACE"
+    ]
+
+    OUTPUT_MODES = [
+        "all", "url", "status", "method", "location"
+    ]
+
+    # Type validation
+    if not isinstance(firstAddr, str):
+        raise SecsTypeError(
+            "URL must be a string",
+            line=line
+        )
+
+    if not isinstance(httpMode, str):
+        raise SecsTypeError(
+            "HTTP method must be a string",
+            line=line
+        )
+
+    if not isinstance(output, str):
+        raise SecsTypeError(
+            "Output mode must be a string",
+            line=line
+        )
+
+    if not isinstance(timeout, (int, float)) or isinstance(timeout, bool):
+        raise SecsTypeError(
+            "Timeout must be a number",
+            line=line
+        )
+
+    # Argument validation
+    if not firstAddr.strip():
+        raise SecsArgumentError(
+            "URL cannot be empty",
+            line=line
+        )
+
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise SecsArgumentError(
+            "Timeout must be positive and finite",
+            line=line
+        )
+
+    # Normalize inputs
+    httpMode = httpMode.upper()
+    output = output.lower()
+
+    if httpMode not in HTTP_METHODS:
+        raise SecsNameError(
+            f"Unknown HTTP method: {httpMode}",
+            line=line
+        )
+
+    if output not in OUTPUT_MODES:
+        raise SecsNameError(
+            f"Unknown output mode: {output}",
+            line=line
+        )
 
     redirectList = []
 
-    if httpMode.upper() not in HTTP_METHODS:
-        raise SecsNameError(f"HTTP-Method: {httpMode} is Unknown or not accessed", line=line)
-
-    if output not in OUTPUT_MODES:
-        raise SecsNameError(f"Unknown output mode: {output}", line=line)
-    
     try:
         response = requests.request(
-            method=httpMode.upper(),
+            method=httpMode,
             url=firstAddr,
             allow_redirects=True,
             timeout=timeout
@@ -89,42 +216,52 @@ def redirectInspect(firstAddr, httpMode, timeout, output, line):
         if output == "all":
             return redirectList
 
-        else:
-            return [item[output] for item in redirectList]
+        return [item[output] for item in redirectList]
 
-    except requests.exceptions.MissingSchema:
-        raise SecsTypeError(f"Given url {firstAddr} doesn't have http:// or https:// at first", line=line)
+    except requests.exceptions.MissingSchema as e:
+        raise SecsTypeError(
+            f"URL is missing http:// or https://: {firstAddr}",
+            line=line
+        ) from e
 
-    except requests.exceptions.InvalidSchema:
-        raise SecsTypeError(f"Given url {firstAddr} schema is invalid", line=line)
+    except requests.exceptions.InvalidSchema as e:
+        raise SecsTypeError(
+            f"URL schema is invalid: {firstAddr}",
+            line=line
+        ) from e
 
-    except requests.exceptions.InvalidURL:
-        raise SecsTypeError(f"Url {firstAddr} is invalid and not usable", line=line)
+    except requests.exceptions.InvalidURL as e:
+        raise SecsTypeError(
+            f"URL is invalid: {firstAddr}",
+            line=line
+        ) from e
 
-    except requests.exceptions.SSLError:
-        raise SecsRuntimeError(f"Error in SSL/TLS connection with {firstAddr}", line=line)
+    except requests.exceptions.SSLError as e:
+        raise SecsRuntimeError(
+            f"SSL/TLS connection error with {firstAddr}",
+            line=line
+        ) from e
 
-    except requests.exceptions.ConnectTimeout:
-        raise SecsRuntimeError(f"Connection timeout while connecting to {firstAddr}", line=line)
+    except requests.exceptions.Timeout as e:
+        raise SecsRuntimeError(
+            f"Request timeout while connecting to {firstAddr}",
+            line=line
+        ) from e
 
-    except requests.exceptions.ReadTimeout:
-        raise SecsRuntimeError(f"Response timeout while connecting to {firstAddr}", line=line)
+    except requests.exceptions.TooManyRedirects as e:
+        raise SecsRuntimeError(
+            f"Maximum redirect limit exceeded for {firstAddr}",
+            line=line
+        ) from e
 
-    except requests.exceptions.Timeout:
-        raise SecsRuntimeError(f"Timeout while connecting to {firstAddr}: {timeout}s", line=line)
+    except requests.exceptions.RequestException as e:
+        raise SecsRuntimeError(
+            f"Redirect inspection failed: {e}",
+            line=line
+        ) from e
 
-    except requests.exceptions.TooManyRedirects:
-        raise SecsRuntimeError(f"Maximum redirect limit exceeded for {firstAddr}", line=line)
-
-    except requests.exceptions.ConnectionError:
-        raise SecsRuntimeError(f"Error while trying to connect to {firstAddr}", line=line)
-
-    except requests.exceptions.RequestException:
-        raise SecsRuntimeError(f"Error while trying to inspect redirects of {firstAddr}", line=line)
-
-    except AttributeError:
-        raise SecsTypeError(f"Error in input types, make sure to consider this structure: url: string, method: string, timeout: int or float, output: string", line=line)
-
-    except Exception:
-        raise SecsRuntimeError("Unexpected error while running redirectInspect",line=line)
-        
+    except Exception as e:
+        raise SecsRuntimeError(
+            "Unexpected error while running redirectInspect",
+            line=line
+        ) from e

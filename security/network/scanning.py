@@ -4,7 +4,7 @@ from core.errorHandler import SecsRuntimeError, SecsTypeError, SecsArgumentError
 
 
 # Port Scan
-def portScan(ip, port, timeout, list):
+def portScan(ip, port, timeout, input_list):
     if not isinstance(ip, str):
         raise SecsTypeError("IP address must be a string")
 
@@ -20,7 +20,7 @@ def portScan(ip, port, timeout, list):
     if timeout <= 0:
         raise SecsArgumentError("Timeout must be greater than zero")
 
-    if not isinstance(list, list):
+    if not isinstance(input_list, list):
         raise SecsTypeError("Result must be a list")
 
     sock = None
@@ -32,7 +32,7 @@ def portScan(ip, port, timeout, list):
         result = sock.connect_ex((ip, port))
 
         if result == 0:
-            list.append(port)
+            input_list.append(port)
 
     except (socket.gaierror, socket.timeout, OSError) as e:
         raise SecsRuntimeError(f"Port scan failed: {e}") from e

@@ -1,4 +1,4 @@
-
+import math
 from scapy.all import ARP, Ether, srp
 from scapy.error import Scapy_Exception
 from mac_vendor_lookup import MacLookup
@@ -16,7 +16,7 @@ def arpScannerLan(ip, iface, timeout):
     if not isinstance(timeout, (int, float)) or isinstance(timeout, bool):
         raise SecsTypeError("Timeout must be a number")
 
-    if timeout <= 0:
+    if not math.isfinite(timeout) or timeout <= 0:
         raise SecsArgumentError("Timeout must be positive")
 
     try:

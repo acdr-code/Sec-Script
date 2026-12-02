@@ -1,8 +1,10 @@
 import socket
-from core.errorHandler import SecsRuntimeError
+from core.errorHandler import SecsRuntimeError, SecsTypeError
 
 def grabBanner(ip, port, timeout):
     try:
+
+        sock = None
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock.settimeout(timeout)
 
@@ -36,8 +38,9 @@ def grabBanner(ip, port, timeout):
         banner = result.decode("utf-8", errors="ignore").strip()
         return banner if banner else "NoBanner"
 
-    except (socket.timeout, OSError, ConnectionRefusedError) as e:
+    except (socket.timeout, OSError, ConnectionRefusedError, ValueError, TypeError) as e:
         raise SecsRuntimeError(f"Error while trying to grab Banner from {ip}:{port}, Full error -> {e}")
 
     finally:
-        sock.close()
+        if sock is not None:
+            sock.close()

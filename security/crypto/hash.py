@@ -75,7 +75,11 @@ def hedIt(node):
 
         try:
             return DECODE_FUNCS[fmt](data)
+
+        except (ValueError, UnicodeError) as e:
+            raise SecsRuntimeError("Decoding failed: invalid or malformed input",line=node.line) from e
+
         except Exception:
-            raise SecsRuntimeError("Decoding failed, check if the entered data was one of the valid formats: base64, hex, url", line=node.line)
+            raise SecsRuntimeError("Decoding Failed, check if inputs are valid", line=node.line)
     
     return None
