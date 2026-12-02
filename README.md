@@ -10,6 +10,10 @@ SecScript is a Python-based scripting language designed to simplify common secur
 
 It brings together functionality for networking, web requests, cryptography, and remote connections in one scripting environment, with the goal of reducing repetitive code and making security tasks more straightforward.
 
+## Official Website:
+
+For more information about this project, view [Sec-Script official Website](https://acdr-code.github.io/Sec-Script-Website/)
+
 ## Features
 
 - **Networking:** DNS operations, network scanning, and banner-related functionality.
