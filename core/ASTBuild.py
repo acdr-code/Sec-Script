@@ -198,6 +198,15 @@ class ASTBuilder(Transformer):
         fileName = items[0]
         return ASTNode.ReadLinesNode(file=fileName, line=meta.line)
 
+    def binary_read(self, meta, items):
+        fileName = items[0]
+        return ASTNode.ReadBinaryNode(file=fileName, line=meta.line)
+
+    def binary_write(self, meta, items):
+        container = items[0]
+        fileName = items[1]
+        return ASTNode.WriteBinaryNode(container=container, file=fileName,line=meta.line)
+
     def exists(self, meta, items):
         fileName = items[0]
         return ASTNode.FileExistsNode(file=fileName, line=meta.line)

@@ -16,7 +16,19 @@ def LineFileRead(path):
         result = f.read()
     return result.splitlines()
 
+def binaryRead(path):
+    with open(path, "rb") as f:
+        result = f.read()
+
+    return result
+
 def FileWrite(path, writeObj, mode):
     with open(path, mode, encoding="utf-8") as f:
         result = f.write(writeObj)
     return result
+
+def binaryWrite(path, writeObj, mode):
+    writeObj = writeObj.encode("utf-8")
+
+    with open(path, mode) as f:
+        f.write(writeObj)

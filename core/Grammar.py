@@ -15,6 +15,7 @@ grammar = r"""
              | import_stmt
              | write
              | writeend
+             | binary_write
              | try_stmt
 
     if_stmt: "if" "(" expr ")" "{" statement+ "}" else_clause?
@@ -80,6 +81,10 @@ grammar = r"""
 
     readlines: "readlines" expr
 
+    binary_read: "readBinary" expr
+
+    binary_write: "writeBinary" expr "to" expr
+
     exists: "exists" expr
 
     dns: "dns" expr "record" expr
@@ -102,6 +107,7 @@ grammar = r"""
         | run_ing
         | read
         | readlines
+        | binary_read
         | exists
         | dns
         | check_cert

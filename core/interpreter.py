@@ -559,6 +559,9 @@ def evaluate(node):
     if isinstance(node, ASTNode.ReadLinesNode):
         return fileHandel.LineFileRead(resolve_path(node))
 
+    if isinstance(node, ASTNode.ReadBinaryNode):
+        return fileHandel.binaryRead(resolve_path(node))
+
     if isinstance(node, ASTNode.DnsNode):
         return SecurityStuff.dnsRecords(node)
 
@@ -932,6 +935,15 @@ def interpret(node):
                 writeObj=writeObject
             )
 
+        except SecScriptError:
+            raise
+
+    elif isinstance(node, ASTNode.WriteBinaryNode):
+        try:
+            path = resolve_path(node)
+            writeObject = evaluate(node.container)
+
+            return fileHandel.binaryWrite(writeObj=writeObject, path=path, mode="wb")
         except SecScriptError:
             raise
 

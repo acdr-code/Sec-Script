@@ -226,6 +226,16 @@ class ReadLinesNode(ASTNODE):
         super().__init__(line)
         self.file = file
 
+class ReadBinaryNode(ASTNODE):
+    def __init__(self, file, line=None):
+        self.file = file
+
+class WriteBinaryNode(ASTNODE):
+    def __init__(self, file, container, line=None):
+        super().__init__(line)
+        self.container = container
+        self.file = file
+
 class FileExistsNode(ASTNODE):
     def __init__(self, file, line=None):
         super().__init__(line)
