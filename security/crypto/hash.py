@@ -4,10 +4,10 @@ from core.errorHandler import SecScriptError, SecsArgumentError, SecsTypeError, 
 # hashing
 #hashing algors
 HASH_FUNCS = {
-    "md5": lambda s: hashlib.md5(s.encode()).hexdigest(),
-    "sha1": lambda s: hashlib.sha1(s.encode()).hexdigest(),
-    "sha256": lambda s: hashlib.sha256(s.encode()).hexdigest(),
-    "sha512": lambda s: hashlib.sha512(s.encode()).hexdigest(),
+    "md5": lambda s: hashlib.md5(s).hexdigest(),
+    "sha1": lambda s: hashlib.sha1(s).hexdigest(),
+    "sha256": lambda s: hashlib.sha256(s).hexdigest(),
+    "sha512": lambda s: hashlib.sha512(s).hexdigest(),
 }
 
 ENCODE_FUNCS = {
@@ -34,10 +34,15 @@ def hedIt(node):
 
         if not isinstance(algo, str):
             raise SecsTypeError("algorithm should be in string format", line=node.line)
+        
         if algo not in HASH_FUNCS:
             raise SecsNameError(f"Unknown hash algorithm: {algo}", line=node.line)
-        if not isinstance(data, str):
-            raise SecsTypeError("hash data should be in string format", line=node.line)
+
+        if isinstance(data, str):
+            data = data.encode("utf-8")
+
+        elif not isinstance(data, (str, bytes)):
+            raise SecsTypeError("hash data should be in string or bytes format", line=node.line)
 
         return HASH_FUNCS[algo](data)
 
@@ -51,8 +56,10 @@ def hedIt(node):
 
         if not isinstance(fmt, str):
             raise SecsTypeError("encoding format should be in string", line=node.line)
+        
         if fmt not in ENCODE_FUNCS:
             raise SecsNameError(f"Unknown encoding format: {fmt}", line=node.line)
+        
         if not isinstance(data, str):
             raise SecsTypeError("hash data should be in string", line=node.line)
 
@@ -68,8 +75,10 @@ def hedIt(node):
 
         if not isinstance(fmt, str):
             raise SecsTypeError("decoding format should be in string", line=node.line)
+        
         if fmt not in DECODE_FUNCS:
             raise SecsNameError(f"Unknown decoding format: {fmt}", line=node.line)
+        
         if not isinstance(data, str):
             raise SecsTypeError("hash data should be in string", line=node.line)
 
