@@ -11,15 +11,15 @@ HASH_FUNCS = {
 }
 
 ENCODE_FUNCS = {
-    "base64": lambda s: base64.b64encode(s.encode()).decode(),
-    "hex": lambda s: s.encode().hex(),
-    "url": lambda s: urllib.parse.quote(s),
+    "base64": lambda s: base64.b64encode(s).decode("ascii"),
+    "hex": lambda s: s.hex(),
+    "url": lambda s: urllib.parse.quote_from_bytes(s),
 }
 
 DECODE_FUNCS = {
-    "base64": lambda s: base64.b64decode(s.encode()).decode(),
-    "hex": lambda s: bytes.fromhex(s).decode(),
-    "url": lambda s: urllib.parse.unquote(s),
+    "base64": lambda s: base64.b64decode(s),
+    "hex": lambda s: bytes.fromhex(s),
+    "url": lambda s: urllib.parse.unquote_to_bytes(s),
 }
 
 #main func
@@ -59,31 +59,51 @@ def hedIt(node):
         
         if fmt not in ENCODE_FUNCS:
             raise SecsNameError(f"Unknown encoding format: {fmt}", line=node.line)
+
+        if isinstance(data, str):
+            data = data.encode("utf-8")
         
-        if not isinstance(data, str):
-            raise SecsTypeError("hash data should be in string", line=node.line)
+        if not isinstance(data, (str, bytes)):
+            raise SecsTypeError("hash data should be in string or bytes format", line=node.line)
 
         return ENCODE_FUNCS[fmt](data)
 
     elif node.name == "decode":
-        if len(node.argument) != 2:
-            raise SecsArgumentError("decode should have only 2 arguments", line=node.line)
+        if len(node.argument) != 3:
+            raise SecsArgumentError("decode should have only 3 arguments", line=node.line)
 
         from core.interpreter import evaluate
         fmt = evaluate(node.argument[0])
         data = evaluate(node.argument[1])
+        output = evaluate(node.argument[2])
+
+        outputTypes = ["string", "bytes"]
 
         if not isinstance(fmt, str):
             raise SecsTypeError("decoding format should be in string", line=node.line)
         
         if fmt not in DECODE_FUNCS:
             raise SecsNameError(f"Unknown decoding format: {fmt}", line=node.line)
-        
-        if not isinstance(data, str):
-            raise SecsTypeError("hash data should be in string", line=node.line)
+
+        if not isinstance(output, str):
+            raise SecsTypeError("Decoding output format should be in string", line=node.line)
+
+        if output not in outputTypes:
+            raise SecsNameError(f"Unknown output format {output}, it should be one of: {outputTypes}", line=node.line)
+
+        if not isinstance(data, (str, bytes)):
+            raise SecsTypeError("decode data should be in string or bytes", line=node.line)
 
         try:
-            return DECODE_FUNCS[fmt](data)
+            if isinstance(data, bytes):
+                data = data.decode("ascii")
+
+            if output == "string":
+                result = DECODE_FUNCS[fmt](data)
+                return result.decode("utf-8")
+
+            elif output == "bytes":
+                return DECODE_FUNCS[fmt](data)
 
         except (ValueError, UnicodeError) as e:
             raise SecsRuntimeError("Decoding failed: invalid or malformed input",line=node.line) from e

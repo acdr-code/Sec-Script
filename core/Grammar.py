@@ -46,6 +46,8 @@ grammar = r"""
 
     writeend: "writeend" expr "to" expr
 
+    binary_write: "writeBinary" expr "to" expr
+
     COMMENT: /\/\/[^\n]*/
 
     dict: "{" (pair (";" pair)*)? ";"? "}"
@@ -82,8 +84,6 @@ grammar = r"""
     readlines: "readlines" expr
 
     binary_read: "readBinary" expr
-
-    binary_write: "writeBinary" expr "to" expr
 
     exists: "exists" expr
 

@@ -1,4 +1,5 @@
 import os
+from core.errorHandler import SecsTypeError
 
 def FileExists(path):
     if os.path.isfile(path):
@@ -28,7 +29,10 @@ def FileWrite(path, writeObj, mode):
     return result
 
 def binaryWrite(path, writeObj, mode):
-    writeObj = writeObj.encode("utf-8")
+    if isinstance(writeObj, str):
+        writeObj = writeObj.encode("utf-8")
+    elif not isinstance(writeObj, bytes):
+        raise SecsTypeError("Binary write requires str or bytes")
 
     with open(path, mode) as f:
         f.write(writeObj)
