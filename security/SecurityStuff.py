@@ -10,6 +10,7 @@ from .crypto.hash import (
 )
 from .crypto.encrypt import encrypt
 from .crypto.decrypt import decrypt
+from .crypto.random import (rangeRandom, charRandom, bitRandom, byteTokenRandom, urlsafeTokenRandom)
 
 # Network
 from .network.banner import grabBanner

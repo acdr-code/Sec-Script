@@ -1,0 +1,74 @@
+import string
+import secrets
+from core.errorHandler import SecsTypeError, SecsArgumentError
+
+
+def charRandom(charAmount, line):
+    if not isinstance(charAmount, int):
+        raise SecsTypeError("Character amount should be in int", line=line)
+
+    if charAmount <= 0:
+        raise SecsArgumentError("Character amount should greater than 0", line=line)
+
+    alph = string.ascii_letters + string.digits + string.punctuation
+
+    result = ''.join(secrets.choice(alph) for _ in range(charAmount))
+
+    return result
+
+def rangeRandom(mini, maxi, line):
+    if not isinstance(mini, int):
+        raise SecsTypeError("Minimum numbers should be in int", line=line)
+
+    if not isinstance(maxi, int):
+        raise SecsTypeError("Maximum numbers should be in int", line=line)
+
+    if mini > maxi:
+        raise SecsArgumentError("The first number should be minimum and the second should be maximum", line=line)
+
+    result = mini + secrets.randbelow(maxi - mini + 1)
+
+    return result
+
+def bitRandom(bitAmount, line):
+    if not isinstance(bitAmount, int): 
+        raise SecsTypeError("Bit amount should be in int", line=line)
+
+    if bitAmount <= 0:
+        raise SecsArgumentError("Bit amount should greater than 0", line=line)
+
+    result = secrets.randbits(bitAmount)
+
+    return result
+
+def byteTokenRandom(byteAmount, line):
+    if byteAmount is None:
+        result = secrets.token_bytes(16)
+
+        return result
+
+    if not isinstance(byteAmount, int):
+        raise SecsTypeError("Byte amount should be in int", line=line)
+
+    if byteAmount <= 0:
+        raise SecsArgumentError("Byte amount should greater than 0", line=line)
+
+    result = secrets.token_bytes(byteAmount)
+
+    return result
+
+def urlsafeTokenRandom(byteAmount, line):
+    if byteAmount is None:
+        result = secrets.token_urlsafe(16)
+
+        return result
+
+    if not isinstance(byteAmount, int):
+        raise SecsTypeError("Byte amount should be in int", line=line)
+
+    if byteAmount <= 0:
+        raise SecsArgumentError("Byte amount should greater than 0", line=line)
+
+    result = secrets.token_urlsafe(byteAmount)
+
+    return result

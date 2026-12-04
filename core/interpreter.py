@@ -304,6 +304,50 @@ def evaluate(node):
 
             return SecurityStuff.decrypt(encrypted_data=data, password=password, line=node.line)
 
+        #random-data produce
+        if node.name == "random":
+            twoArgsTypes = ["char", "bits", "bytes", "urlsafe"]
+
+            if len(node.argument) > 3 or len(node.argument) < 2:
+                raise SecsArgumentError(f"Arguments for 'random' should be 2 or 3 (for range), {len(node.argument)} were given", line=node.line)
+
+            if len(node.argument) == 2:
+                amount = evaluate(node.argument[0])
+                randType = evaluate(node.argument[-1])
+
+                if randType == "range":
+                    raise SecsArgumentError("Range random needs 3 argument, 2 were given", line=node.line)
+
+                elif randType == "char":
+                    return SecurityStuff.charRandom(amount, line=node.line)
+
+                elif randType == "bits":
+                    return SecurityStuff.bitRandom(amount, line=node.line)
+
+                elif randType == "bytes":
+                    return SecurityStuff.byteTokenRandom(amount, line=node.line)
+
+                elif randType == "urlsafe":
+                    return SecurityStuff.urlsafeTokenRandom(amount, line=node.line)
+
+                else:
+                    raise SecsArgumentError(f"Unknown random type -> {randType}", line=node.line)
+
+            if len(node.argument) == 3:
+                randType = evaluate(node.argument[-1])
+
+                if randType in twoArgsTypes:
+                    raise SecsArgumentError(f"{randType} needs 2 arguments, 3 were given", line=node.line)
+
+                elif randType == "range":
+                    mini = evaluate(node.argument[0])
+                    maxi = evaluate(node.argument[1])
+
+                    return SecurityStuff.rangeRandom(mini=mini, maxi=maxi, line=node.line)
+
+                else:
+                    raise SecsArgumentError(f"Unknown random type -> {randType}",line=node.line)
+
         # HTTP request - response
         httpRequestResult = SecurityStuff.httpRequest(node)
 
