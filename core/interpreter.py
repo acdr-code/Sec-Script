@@ -291,6 +291,19 @@ def evaluate(node):
         if hashResult is not None:
             return hashResult
 
+        #Encrypting/Decrypting
+        if node.name == "encrypt":
+            data = evaluate(node.argument[0])
+            password = evaluate(node.argument[1])
+
+            return SecurityStuff.encrypt(data=data, password=password, line=node.line)
+
+        if node.name == "decrypt":
+            data = evaluate(node.argument[0])
+            password = evaluate(node.argument[1])
+
+            return SecurityStuff.decrypt(encrypted_data=data, password=password, line=node.line)
+
         # HTTP request - response
         httpRequestResult = SecurityStuff.httpRequest(node)
 

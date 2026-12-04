@@ -22,6 +22,7 @@ dependencies = [
     "requests==2.34.2",
     "rich==15.0.0",
     "scapy==2.7.0",
+    "argon2-cffi>=23.1.0",
 ]
 
 [project.scripts]

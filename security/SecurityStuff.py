@@ -8,6 +8,8 @@ from .crypto.hash import (
     ENCODE_FUNCS,
     DECODE_FUNCS
 )
+from .crypto.encrypt import encrypt
+from .crypto.decrypt import decrypt
 
 # Network
 from .network.banner import grabBanner
