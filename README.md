@@ -98,54 +98,6 @@ You can also use an absolute path:
 seclang /path/to/project.secs
 ```
 
-## Project Structure
-
-```text
-SecScript/
-├── .github/
-│   └── workflows/
-│       ├── linux.yml
-│       ├── macos.yml
-│       ├── windows.yml
-│       ├── workflow.sectest
-│       └── module_test.sectest
-│
-├── core/
-│   ├── ASTBuild.py
-│   ├── ASTNode.py
-│   ├── errorHandler.py
-│   ├── Grammar.py
-│   └── interpreter.py
-│
-├── fileio/
-│
-├── installers/
-│   ├── install.sh
-│   ├── install.ps1
-│   └── install-macos.sh
-│
-├── security/
-│   ├── cert/
-│   ├── crypto/
-│   ├── network/
-│   ├── remote/
-│   ├── traffic/
-│   └── web/
-│
-├── tests/
-│
-├── utills/
-│
-├── main.py
-├── pyproject.toml
-├── requirements.txt
-├── BUILD.md
-├── README.md
-└── LICENSE
-```
-
-SecScript also uses GitHub Actions to test both released installers and the current repository source across supported operating systems.
-
 ## Development
 
 Clone the repository:
@@ -165,11 +117,8 @@ Changes to the source code will then be reflected without reinstalling the packa
 
 ## Roadmap
 
-- [ ] Expand networking capabilities
-- [ ] Improve service detection and banner functionality
-- [ ] Add malware analysis features
-- [ ] Add digital forensics helpers
-- [ ] Build a proper documentation website
+- [ ] Expand HTTP capabilities
+- [ ] Expand Cryptography features
 
 ## License
 
