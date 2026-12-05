@@ -293,12 +293,18 @@ def evaluate(node):
 
         #Encrypting/Decrypting
         if node.name == "encrypt":
+            if len(node.argument) != 2:
+                raise SecsArgumentError(f"encrypt function only accepts 2 arguments {len(node.argument)} were given", line=node.line)
+
             data = evaluate(node.argument[0])
             password = evaluate(node.argument[1])
 
             return SecurityStuff.encrypt(data=data, password=password, line=node.line)
 
         if node.name == "decrypt":
+            if len(node.argument) != 2:
+                raise SecsArgumentError(f"encrypt function only accepts 2 arguments {len(node.argument)} were given", line=node.line)
+
             data = evaluate(node.argument[0])
             password = evaluate(node.argument[1])
 
