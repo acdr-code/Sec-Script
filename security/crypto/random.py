@@ -1,5 +1,6 @@
 import string
 import secrets
+from cryptography.fernet import Fernet
 from core.errorHandler import SecsTypeError, SecsArgumentError
 
 
@@ -31,6 +32,7 @@ def rangeRandom(mini, maxi, line):
     return result
 
 def bitRandom(bitAmount, line):
+    # if user input is 256, it's actually generating a key for encrypt/decrypt function!
     if not isinstance(bitAmount, int): 
         raise SecsTypeError("Bit amount should be in int", line=line)
 
@@ -42,6 +44,8 @@ def bitRandom(bitAmount, line):
     return result
 
 def byteTokenRandom(byteAmount, line):
+    # if user input is 32, it's actually generating a key for encrypt/decrypt function!
+
     if byteAmount is None:
         result = secrets.token_bytes(16)
 
@@ -72,3 +76,6 @@ def urlsafeTokenRandom(byteAmount, line):
     result = secrets.token_urlsafe(byteAmount)
 
     return result
+
+def fernetkeyGenerator():
+    return Fernet.generate_key()
