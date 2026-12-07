@@ -312,74 +312,55 @@ def evaluate(node):
 
         #random-data produce
         if node.name == "random":
-            #structural change next version
-
-            notThreeArgs = ["char", "bits", "bytes", "urlsafe", "fernetkey"]
-            notOneArgs = ["char", "bits", "bytes", "urlsafe", "range"]
-            notTwoArgs = ["range", "fernetkey"]
-            outputArgsAmount = {
-                "char": 2,
-                "bits": 2,
-                "bytes": 2,
-                "urlsafe": 2,
-                "range": 3,
-                "fernetkey": 1
-            }
-
-            if len(node.argument) > 3 or len(node.argument) < 1:
-                raise SecsArgumentError(f"Arguments for 'random' should be 2 or 3 (for range) or 1 (for fernetkey), {len(node.argument)} were given", line=node.line)
-
-            if len(node.argument) == 1:
+            if len(node.argument) != 0:
                 randType = evaluate(node.argument[-1])
+            else:
+                raise SecsArgumentError("random should have at least one argument", line=node.line)
 
-                if randType in notOneArgs:
-                    raise SecsArgumentError(f"{randType} needs {outputArgsAmount[randType]} arguments, 1 was given", line=node.line)
+            if randType == "range":
+                if len(node.argument) == 3:
+                    return SecurityStuff.rangeRandom(mini=evaluate(node.argument[0]), maxi=evaluate(node.argument[1]), line=node.line)
 
-                if randType == "fernetkey":
+                else:
+                    raise SecsArgumentError(f"range random accepts 3 arguments, {len(node.argument)} were given", line=node.line)
+
+            elif randType == "char":
+                if len(node.argument) == 2:
+                    return SecurityStuff.charRandom(charAmount=evaluate(node.argument[0]), line=node.line)
+
+                else:
+                    raise SecsArgumentError(f"char random accepts 2 arguments {len(node.argument)} were given", line=node.line)
+
+            elif randType == "bits":
+                if len(node.argument) == 2:
+                    return SecurityStuff.bitRandom(bitAmount=evaluate(node.argument[0]), line=node.line)
+
+                else:
+                    raise SecsArgumentError(f"bits random accepts 2 arguments {len(node.argument)} were given", line=node.line)
+                
+            elif randType == "bytes":
+                if len(node.argument) == 2:
+                    return SecurityStuff.byteTokenRandom(byteAmount=evaluate(node.argument[0]), line=node.line)
+
+                else:
+                    raise SecsArgumentError(f"bytes random accepts 2 arguments {len(node.argument)} were given", line=node.line)
+
+            elif randType == "urlsafe":
+                if len(node.argument) == 2:
+                    return SecurityStuff.urlsafeTokenRandom(byteAmount=evaluate(node.argument[0]), line=node.line)
+
+                else:
+                    raise SecsArgumentError(f"urlsafe random accepts 2 arguments {len(node.argument)} were given", line=node.line)
+
+            elif randType == "fernetkey":
+                if len(node.argument) == 1:
                     return SecurityStuff.fernetkeyGenerator()
 
                 else:
-                    raise SecsArgumentError(f"Unknown random type -> {randType}", line=node.line)
+                    raise SecsArgumentError(f"fernetkey random accepts 1 arguments {len(node.argument)} were given", line=node.line)
 
-            if len(node.argument) == 2:
-                amount = evaluate(node.argument[0])
-                randType = evaluate(node.argument[-1])
-
-                if randType in notTwoArgs:
-                    raise SecsArgumentError(f"{randType} needs {outputArgsAmount[randType]} arguments, 2 were given", line=node.line)
-
-                if randType == "range":
-                    raise SecsArgumentError("Range random needs 3 argument, 2 were given", line=node.line)
-
-                elif randType == "char":
-                    return SecurityStuff.charRandom(amount, line=node.line)
-
-                elif randType == "bits":
-                    return SecurityStuff.bitRandom(amount, line=node.line)
-
-                elif randType == "bytes":
-                    return SecurityStuff.byteTokenRandom(amount, line=node.line)
-
-                elif randType == "urlsafe":
-                    return SecurityStuff.urlsafeTokenRandom(amount, line=node.line)
-                
-                else:
-                    raise SecsArgumentError(f"Unknown random type -> {randType}", line=node.line)
-
-            if len(node.argument) == 3:
-                randType = evaluate(node.argument[-1])
-
-                if randType in notThreeArgs:
-                    raise SecsArgumentError(f"{randType} needs {outputArgsAmount[randType]} arguments, 3 were given", line=node.line)
-
-                elif randType == "range":
-                    mini = evaluate(node.argument[0])
-                    maxi = evaluate(node.argument[1])
-
-                    return SecurityStuff.rangeRandom(mini=mini, maxi=maxi, line=node.line)
-
-                else:
-                    raise SecsArgumentError(f"Unknown random type -> {randType}",line=node.line)
+            else:
+                raise SecsArgumentError(f"Unknown random type -> {randType}", line=node.line)
 
         # HTTP request - response
         httpRequestResult = SecurityStuff.httpRequest(node)
