@@ -1,4 +1,5 @@
 def resolve_path(node):
+    """Resolve path for file i/o"""
     import os
     from core.interpreter import evaluate, dir_stack
     from core.errorHandler import SecScriptError

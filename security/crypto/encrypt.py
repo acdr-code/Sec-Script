@@ -10,6 +10,8 @@ MODE_RAW_KEY = 0
 MODE_PASSWORD = 1
 
 def derive_key(password, salt):
+    """Make key out of password string"""
+
     return hash_secret_raw(
         secret=password.encode("utf-8"),
         salt=salt,
@@ -21,6 +23,7 @@ def derive_key(password, salt):
     )
 
 def encrypt(data, password, line):
+    """Encrypt data based on given password/key with AESGCM algorithm"""
     if not isinstance(data, (str, bytes)):
         raise SecsTypeError(
             "Data to encrypt should be in bytes or string format",

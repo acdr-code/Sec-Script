@@ -38,6 +38,10 @@ errorTypesDict = {
 
 
 def run_file(filepath):
+    """
+    Function for running secscript files, checks syntax error and how file is imported (if it is) and then run the file
+    """
+
     abs_path = os.path.abspath(filepath)
 
     if abs_path in imported_files or abs_path in loading_files:
@@ -126,6 +130,8 @@ def get_container_length(container, node):
 
 
 def call_function(node):
+    """Function for calling funtions in secscript file"""
+
     func_def = funcEnv[node.name]
 
     if len(node.argument) != len(func_def.parametrs):
@@ -161,6 +167,8 @@ def call_function(node):
 
 
 def evaluate(node):
+    """Evaluate functions that will come after 'let x be ...' statement, It evaluate functions that are going to be saved"""
+
     if isinstance(node, ASTNode.StringLiteral):
         return node.value
 
@@ -690,6 +698,8 @@ def evaluate(node):
 
 
 def interpret(node):
+    """Run codes line by line."""
+
     if isinstance(node, ASTNode.FunctionCallNode):
 
         if node.name == "append":

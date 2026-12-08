@@ -1,6 +1,14 @@
 #Nodes
 
 class ASTNODE:
+    """
+    Defines Node structure to be used in interpreter
+
+    All other nodes are under ASTNODE class
+
+    Return: Node Structure
+    """
+
     def __init__(self, line=None):
         self.line = line
 

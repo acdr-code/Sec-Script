@@ -11,6 +11,7 @@ from core.errorHandler import (
 
 # Cookie Inspector
 def cookie(url, method, timeout, output, line):
+    """Gets cookie information from given url"""
 
     HTTP_METHODS = [
         "GET", "POST", "PUT", "PATCH",

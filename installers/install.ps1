@@ -1,7 +1,7 @@
 
 $ErrorActionPreference = "Stop"
 
-$VERSION = "1.6.1"
+$VERSION = "1.6.2"
 $REPO = "acdr-code/Sec-Script"
 $TAG = "v$VERSION"
 $PYTHON_VERSION = "3.12"

@@ -4,6 +4,7 @@ import math
 
 #http request handeling
 def httpRequest(node):
+    """Gets response of given url using given method"""
 
     from core.interpreter import evaluate
 

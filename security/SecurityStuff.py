@@ -1,3 +1,5 @@
+"""File for collecting all functions in /security for use in core/interpreter.py"""
+
 # Certificates
 from .cert.tsl import TlsCertCheck
 

@@ -2,6 +2,7 @@ import socket
 from core.errorHandler import SecsRuntimeError, SecsTypeError
 
 def grabBanner(ip, port, timeout):
+    """Grabs service banner from given ip:port"""
     try:
 
         sock = None

@@ -16,6 +16,10 @@ NONCE_SIZE = 12
 TAG_SIZE = 16
 
 def decrypt(encrypted_data, password, line):
+    """
+    Decrypt an encypted file by getting password/key and encrypted data, works with AESGCM algorithm
+    """
+
     if not isinstance(encrypted_data, bytes):
         raise SecsTypeError(
             "Encrypted data should be in bytes format",

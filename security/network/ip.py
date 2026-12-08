@@ -2,6 +2,7 @@ from core.errorHandler import SecsRuntimeError, SecsTypeError
 from ipaddress import ip_address, ip_network
 
 def ipversion(ipInput, line):
+    """Detects ip version"""
     try:
         ip = ip_address(ipInput)
         return ip.version
@@ -11,6 +12,7 @@ def ipversion(ipInput, line):
         raise SecsRuntimeError(f"Error while checking version of ip: {ipInput}", line=line)
 
 def ipValidity(ipInput, line):
+    """Detectes ip validity"""
     try:
         ip = ip_address(ipInput)
         return True
@@ -20,6 +22,7 @@ def ipValidity(ipInput, line):
         raise SecsRuntimeError(f"Error while checking validity of ip: {ipInput}", line=line)
 
 def firstUsableaddr(networkInput, line):
+    """Detects first usable address from given ip"""
     try:
         network = ip_network(networkInput, strict=False)
 
@@ -36,6 +39,7 @@ def firstUsableaddr(networkInput, line):
         raise SecsRuntimeError(f"Error while checking first usable network of {networkInput}", line=line)
 
 def networkRange(networkInput, line):
+    """Gives network range for an ip"""
     try:
         network = ip_network(networkInput, strict=False)
         version = network.version
@@ -56,6 +60,7 @@ def networkRange(networkInput, line):
         raise SecsRuntimeError(f"Error while checking network range of {networkInput}", line=line)
 
 def networkUsableNum(networkInput, line):
+    """Gives amount of usable network range for an ip"""
     try:
         network = ip_network(networkInput, strict=False)
         version = network.version

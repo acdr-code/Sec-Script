@@ -2,6 +2,7 @@ import dns.resolver
 import dns.exception
 # DNS record
 def dnsRecords(node):
+    """Gets dns record of given domain"""
     from core.interpreter import evaluate
     from core.errorHandler import (
         SecsNameError,

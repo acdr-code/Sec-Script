@@ -10,6 +10,7 @@ from core.errorHandler import SecsRuntimeError, SecsTypeError, SecsArgumentError
 
 # Sniffing
 def SniffData(packet, delay, result):
+    """Function for getting sniff data made by sniffRun"""
     if not isinstance(delay, (int, float)) or isinstance(delay, bool):
         raise SecsTypeError("Delay must be a number")
 
@@ -58,6 +59,7 @@ def SniffData(packet, delay, result):
 
 
 def SniffRun(iface, count, filter, delay, result):
+    """Sniffs for packets, ONLY FOR LEGAL USAGE"""
     if iface is not None and (not isinstance(iface, str) or not iface):
         raise SecsTypeError("Interface must be a non-empty string")
 

@@ -24,6 +24,9 @@ DECODE_FUNCS = {
 
 #main func
 def hedIt(node):
+    """
+    Function for hash(md5, sha1, sha256, sha512), encode(base64, hex, url) and decode(base64, hex, url)
+    """
     if node.name == "hash":
         if len(node.argument) != 2:
             raise SecsArgumentError("hash should have only 2 arguments", line=node.line)

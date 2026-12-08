@@ -6,6 +6,7 @@ from core.errorHandler import SecsRuntimeError, SecsTypeError, SecsArgumentError
 
 # Ssh session
 def ConnectSsh(target, port, password):
+    """Connects to the ssh service that is wanted by user"""
     if not isinstance(target, str) or target.count("@") != 1:
         raise SecsArgumentError("Target must be in username@host format")
 
@@ -56,6 +57,7 @@ def ConnectSsh(target, port, password):
 
 
 def RunSsh(command, client):
+    """Runs commands in connected ssh"""
     if not isinstance(command, str):
         raise SecsTypeError("SSH command must be a string")
 
@@ -81,6 +83,7 @@ def RunSsh(command, client):
 
 
 def CloseSsh(client):
+    """Close ssh connection"""
     if not isinstance(client, paramiko.SSHClient):
         raise SecsTypeError("Invalid SSH client")
 

@@ -5,6 +5,7 @@ from core.errorHandler import SecsRuntimeError, SecsTypeError, SecsArgumentError
 
 # Port Scan
 def portScan(ip, port, timeout, input_list):
+    """Port scan on given ip, ONLY FOR LEGAL USE"""
     if not isinstance(ip, str):
         raise SecsTypeError("IP address must be a string")
 

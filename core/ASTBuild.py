@@ -7,6 +7,12 @@ from . import ASTNode
 @v_args(meta=True)
 class ASTBuilder(Transformer):
 
+    """
+    Transforms parsed syntax to ASTNode
+
+    Return: ASTNode class based on syntax
+    """
+
     def start(self, meta, items):
         return items
 

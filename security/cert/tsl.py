@@ -6,6 +6,9 @@ from core.errorHandler import SecsRuntimeError, SecsTypeError
 
 
 def TlsCertCheck(host, timeout):
+    """TSL Certificate check function
+        Returns: validity of cert, (if it's not valid why), host, days left, when it expires and the issuer
+    """
     if not isinstance(host, str) or not host:
         raise SecsTypeError("Host must be a non-empty string")
 

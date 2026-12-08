@@ -7,6 +7,7 @@ from core.errorHandler import SecsRuntimeError, SecsTypeError, SecsArgumentError
 
 
 def arpScannerLan(ip, iface, timeout):
+    """Core function for ARP scan on Lan network"""
     if not isinstance(ip, str) or not ip:
         raise SecsTypeError("IP must be a non-empty string")
 

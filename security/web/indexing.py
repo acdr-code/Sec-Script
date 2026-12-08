@@ -10,6 +10,7 @@ from core.errorHandler import (
 
 # BetterBs4
 def WebIndex(target, object, input_list):
+    """Index x from given url, x -> wanted item on response.text"""
 
     if not isinstance(target, str):
         raise SecsTypeError("Target should be in string format")

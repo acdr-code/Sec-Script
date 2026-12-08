@@ -1,3 +1,5 @@
+"""File for collecting all objects in Psecs and run secscript file"""
+
 import sys
 import argparse
 import warnings
@@ -14,6 +16,7 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 
 def main():
+    """Function for running secscript file"""
     parser = argparse.ArgumentParser(
         prog="seclang",
         description="SecScript Language Interpreter"

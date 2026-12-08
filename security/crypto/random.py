@@ -5,6 +5,8 @@ from core.errorHandler import SecsTypeError, SecsArgumentError
 
 
 def charRandom(charAmount, line):
+    """Gets character amount from user ,gives safe random characters"""
+
     if not isinstance(charAmount, int):
         raise SecsTypeError("Character amount should be in int", line=line)
 
@@ -18,6 +20,7 @@ def charRandom(charAmount, line):
     return result
 
 def rangeRandom(mini, maxi, line):
+    """Gives random number in range that user gives, the random number CAN be mini or maxi too"""
     if not isinstance(mini, int):
         raise SecsTypeError("Minimum numbers should be in int", line=line)
 
@@ -32,6 +35,7 @@ def rangeRandom(mini, maxi, line):
     return result
 
 def bitRandom(bitAmount, line):
+    """Gives random x amount of bits, x -> bit amount given by user"""
     # if user input is 256, it's actually generating a key for encrypt/decrypt function!
     if not isinstance(bitAmount, int): 
         raise SecsTypeError("Bit amount should be in int", line=line)
@@ -44,8 +48,8 @@ def bitRandom(bitAmount, line):
     return result
 
 def byteTokenRandom(byteAmount, line):
+    """Gives random x amount of bytes, x -> byte amount given by user"""
     # if user input is 32, it's actually generating a key for encrypt/decrypt function!
-
     if byteAmount is None:
         result = secrets.token_bytes(16)
 
@@ -62,6 +66,7 @@ def byteTokenRandom(byteAmount, line):
     return result
 
 def urlsafeTokenRandom(byteAmount, line):
+    """Gives random x amount of bytes in url-safe token, x -> byte amount given by user"""
     if byteAmount is None:
         result = secrets.token_urlsafe(16)
 
@@ -78,4 +83,5 @@ def urlsafeTokenRandom(byteAmount, line):
     return result
 
 def fernetkeyGenerator():
+    """Generates random fernet key"""
     return Fernet.generate_key()

@@ -1,6 +1,7 @@
 from core.errorHandler import SecsTypeError, SecsArgumentError
 
 def convert(node):
+    """Converts type of given data to wanted type if possible"""
     from core.interpreter import evaluate
 
     if node.name in ("string", "float", "bool", "int"):
